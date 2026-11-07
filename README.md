@@ -2,6 +2,10 @@
 
 Use the VaultysID wallet for passwordless sign-in. The standalone SDK verifies the wallet on your own backend. The Auth.js integration supports direct sign-in and VaultysHub OpenID Connect.
 
+## Integrations
+
+See the [integration catalog and rollout plan](docs/integrations.md) for Auth.js, Better Auth, PHP, Laravel, Symfony, and the next frameworks.
+
 ## Run the standalone starter
 
 ![Standalone VaultysID demo showing QR sign-in, sign-out, and an 8-digit code for a returning wallet](docs/images/direct-demo.gif)
