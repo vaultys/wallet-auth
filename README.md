@@ -4,7 +4,7 @@ Use the VaultysID wallet for passwordless sign-in. The standalone SDK verifies t
 
 ## Integrations
 
-See the [integration catalog and rollout plan](docs/integrations.md) for Auth.js, Better Auth, PHP, Laravel, Symfony, and the next frameworks.
+See the [integration catalog and rollout plan](docs/integrations.md) for supported stacks and planned packages. The [private verifier API](docs/verifier-api.md) works from any backend that can call HTTP and JSON.
 
 ## Run the standalone starter
 

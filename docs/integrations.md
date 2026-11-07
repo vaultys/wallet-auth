@@ -8,19 +8,27 @@
 | Next.js and Auth.js | `@vaultys/authjs` direct provider and optional VaultysHub provider | Runnable [Next.js example](../README.md#run-the-direct-authjs-starter) |
 | Better Auth | `@vaultys/better-auth` direct plugin | [Setup guide and integration test](better-auth.md) |
 | PHP | `vaultys/wallet-auth` Composer client with the private verifier | [Runnable PHP example](php.md#try-the-plain-php-example) |
+| Other server languages | [Private verifier HTTP API](verifier-api.md) | Transport used by the tested PHP example |
 | Laravel and Symfony | PHP Composer client with framework session APIs | [Configuration recipes](php.md#install-in-an-existing-php-app) |
 
 The packages are available from this repository. Registry publication and tested version ranges are release milestones.
 
 ## Planned rollout
 
-The figures below are usage among respondents to the 2026 Stack Overflow web technologies question, with 10,281 respondents. Developers could select multiple technologies. PHP gets an early slot because the Composer client already gives Laravel and Symfony a common starting point. [Stack Overflow Developer Survey 2026, Stack Exchange Inc., ODbL 1.0](https://survey.stackoverflow.co/2026/technology/data/web-framework)
+Priorities use the 2026 Stack Overflow language and web technology surveys. Usage is the share of respondents to each question, with multiple selections allowed. The order also reflects where existing framework authentication can be reused. [Stack Overflow Developer Survey 2026 language data](https://survey.stackoverflow.co/2026/technology/data/languages) · [Web technologies](https://survey.stackoverflow.co/2026/technology/data/web-framework). Stack Exchange Inc., ODbL 1.0.
 
-| Wave | Targets and survey usage | Deliverables |
+| Wave | Ecosystems | What to ship |
 | --- | --- | --- |
-| 1. JavaScript and PHP | React 41.5%, Next.js 20.6%, Express 15.6%, Laravel 7.6%, Symfony 4.0% | Package and publish the existing Node and PHP libraries, add a reusable React sign-in example and an Express/Passport starter, and turn the Laravel recipe into a runnable framework example. Keep Symfony on the same Composer package. |
-| 2. Python and enterprise | ASP.NET Core 19.9%, FastAPI 18.5%, Spring Boot 12.8%, Flask 12.5%, Django 11.3% | Ship a single Python client for FastAPI and Django, then a Flask recipe. Add a self-hosted OpenID Connect bridge using the standalone verifier. Validate ASP.NET Core, Spring Security, and Keycloak against that bridge using their standard OIDC clients. |
-| 3. CMS and front ends | WordPress 13.3%, Vue 17.2%, Angular 16.0% | Ship a WordPress plugin with enrollment and admin recovery. Reuse the browser integration in Vue and Angular examples paired with the supported backends. |
+| 1. JavaScript and PHP | JavaScript 62.0%, TypeScript 43.8%, PHP 17.7% | Publish the npm and Composer packages. Add an Express/Passport starter, a reusable React sign-in example, and a runnable Laravel starter. Symfony shares the Composer client. |
+| 2. Python, JVM, and .NET | Python 58.0%, Java 27.6%, C# 27.1%, Kotlin 10.8% | Ship one PyPI client for FastAPI, Django, and Flask. Build a self-hosted OIDC bridge and validate it against ASP.NET Core, Spring Security for Java and Kotlin, and Keycloak. |
+| 3. Go, Rust, and Ruby | Rust 18.0%, Go 16.5%, Ruby 5.8% | Add a Go module for the standard HTTP server and a Gin recipe, a Rust crate with an Axum starter, and a Ruby gem with a Rails recipe. Keep the clients thin and use the same verifier API. |
+| 4. CMS, front ends, and native apps | WordPress 13.3%, Vue 17.2%, Angular 16.0%, Swift 5.9%, Dart 4.9% | Ship a WordPress plugin with admin recovery. Reuse the browser UI for Vue and Angular. For Swift/iOS, Kotlin/Android, and Flutter, validate system-browser sign-in and app callbacks against the OIDC bridge. |
+
+### Cover the rest through shared interfaces
+
+- Any server language that can send HTTP and JSON can use the [verifier API](verifier-api.md) today. Publish a machine-readable OpenAPI contract and shared test cases before growing the wrapper list.
+- Languages with existing OpenID Connect libraries can use the planned bridge without a Vaultys-specific package. Add configuration examples for additional ecosystems such as Elixir/Phoenix and Scala when their standard client path is verified.
+- Keep signing and channel verification in one verifier. Native clients and browser components start the flow and receive the result through the app's backend.
 
 WordPress has a separate deployment case. W3Techs measured it at 39.4% of websites on November 7, 2026. Prioritize a WordPress plugin after the PHP integration has an installable distribution and a tested recovery path. [W3Techs WordPress usage](https://w3techs.com/technologies/details/cm-wordpress)
 
