@@ -4,8 +4,8 @@
 
 | Stack | Integration | Validation |
 | --- | --- | --- |
-| Node.js and TypeScript | `@vaultys/wallet-auth` verifier and browser adapters | Runnable [standalone example](../README.md#run-the-standalone-starter) |
-| Next.js and Auth.js | `@vaultys/authjs` direct provider and optional VaultysHub provider | Runnable [Next.js example](../README.md#run-the-direct-authjs-starter) |
+| Node.js and TypeScript | `@vaultys/wallet-auth` verifier and browser adapters | Runnable [standalone example](standalone.md#run-the-standalone-starter) |
+| Next.js and Auth.js | `@vaultys/authjs` direct provider and optional VaultysHub provider | Runnable [Next.js example](authjs.md#run-the-direct-authjs-starter) |
 | Better Auth | `@vaultys/better-auth` direct plugin | [Setup guide and integration test](better-auth.md) |
 | PHP | `vaultys/wallet-auth` Composer client with the private verifier | [Runnable PHP example](php.md#try-the-plain-php-example) |
 | Python and FastAPI | `vaultys-wallet-auth` Python client with the private verifier | [Runnable FastAPI example](python.md#run-the-fastapi-example) |

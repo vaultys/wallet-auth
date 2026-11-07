@@ -28,7 +28,7 @@ The helper functions in the example belong to your app. `readBrowserBinding(requ
 
 ## Complete sign-in
 
-Use the [standalone server API](../README.md#server-api) to start the wallet request, handle the signed exchange, and check its status. Once the app reports that the attempt is verified, call the plugin endpoint from the same browser and origin.
+Use the [standalone server API](standalone.md#server-api) to start the wallet request, handle the signed exchange, and check its status. Once the app reports that the attempt is verified, call the plugin endpoint from the same browser and origin.
 
 ```ts
 const response = await fetch("/api/auth/sign-in/vaultysid", {
