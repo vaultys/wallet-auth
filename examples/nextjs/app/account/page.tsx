@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth, signOut } from "../../auth";
+import { activeWallets } from "../../accounts";
+import { WalletManagement } from "./wallet-management";
 
 export default async function Account() {
   const session = await auth();
@@ -15,6 +17,9 @@ export default async function Account() {
         <dt>Subject</dt>
         <dd>{session.walletIdentity.subject}</dd>
       </dl>
+      {session.walletIdentity.walletDid && (
+        <WalletManagement wallets={activeWallets(session.walletIdentity.subject)} current={session.walletIdentity.walletDid} />
+      )}
       <form action={async () => {
         "use server";
         await signOut({ redirectTo: "/" });

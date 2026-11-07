@@ -29,8 +29,6 @@ const secure = origin.startsWith("https:") ? "; Secure" : "";
 const browsers = new Map();
 const browserLifetime = 24 * 60 * 60_000;
 const sessionLifetime = 30 * 60_000;
-let codeWindow = 0;
-let codeCalls = 0;
 
 function getBrowser(req) {
   const token = /(?:^|; )wallet_demo=([a-zA-Z0-9_-]{43})(?:;|$)/.exec(req.headers.cookie ?? "")?.[1];
@@ -77,7 +75,7 @@ const server = createServer(async (req, res) => {
   try {
     const { pathname } = new URL(req.url, origin);
     const frame = /^\/api\/auth\/connect\/([0-9a-f]{64})$/.exec(pathname);
-    const isWalletRoute = pathname === "/.well-known/vaultys.json" || pathname === "/api/auth/code" || frame;
+    const isWalletRoute = pathname === "/.well-known/vaultys.json" || frame;
     if (isWalletRoute) {
       res.setHeader("access-control-allow-origin", "*");
       res.setHeader("access-control-allow-methods", "GET, POST, OPTIONS");
@@ -90,17 +88,6 @@ const server = createServer(async (req, res) => {
     if (req.method === "POST" && frame) {
       const reply = await verifier.walletFrame(frame[1], await readBody(req, 256_000));
       return send(res, 200, reply, "text/plain; charset=utf-8");
-    }
-    if (req.method === "POST" && pathname === "/api/auth/code") {
-      const now = Date.now();
-      if (now >= codeWindow) {
-        codeWindow = now + 60_000;
-        codeCalls = 0;
-      }
-      if (++codeCalls > 120) return send(res, 429, { error: "Too many code lookups" });
-      const body = JSON.parse(await readBody(req));
-      const resolved = verifier.resolveCode(body?.did, body?.key);
-      return resolved ? send(res, 200, resolved) : send(res, 404, { error: "Unknown or expired code" });
     }
     if (pathname.startsWith("/api/demo/")) {
       if (req.method === "POST" && req.headers.origin !== origin) {

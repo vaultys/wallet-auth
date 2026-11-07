@@ -5,35 +5,88 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
     <title>Sign in with VaultysID</title>
-    <style>
-      body { max-width: 42rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui; }
-      button { margin: .25rem; padding: .5rem; }
-      canvas, video { display: block; max-width: 100%; }
-      video { width: 12rem; }
-      [hidden] { display: none !important; }
-      #code { font: 2rem monospace; letter-spacing: .12em; }
-      #identity { overflow-wrap: anywhere; }
-    </style>
+    <link rel="stylesheet" href="/styles.css">
   </head>
   <body>
-    <main>
-      <h1>Sign in with VaultysID</h1>
-      <p id="identity" hidden></p>
-      <button id="logout" hidden>Sign out</button>
-      <section aria-label="Sign-in methods">
-        <button data-mode="https">QR or mobile link</button>
-        <button data-mode="peerjs">PeerJS QR</button>
-        <button data-mode="code" disabled>8-digit code</button>
-        <button data-mode="peer-code" disabled>8-digit PeerJS code</button>
-        <button data-mode="airgap">Offline animated QR</button>
-      </section>
-      <p>Code sign-in uses the wallet previously enrolled in this browser.</p>
-      <p id="status" role="status"></p>
-      <a id="wallet-link" hidden>Open VaultysID</a>
-      <p id="code" hidden></p>
-      <canvas id="qr" hidden aria-label="Wallet sign-in QR code"></canvas>
-      <video id="camera" hidden muted playsinline aria-label="Camera preview"></video>
-      <button id="cancel" hidden>Cancel</button>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="icon-wallet" viewBox="0 0 24 24"><path d="M20 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3V7m19 6h-5a1.5 1.5 0 0 0 0 3h5"/></symbol>
+      <symbol id="icon-qr" viewBox="0 0 24 24"><path d="M3 3h6v6H3zm12 0h6v6h-6zM3 15h6v6H3zm12 0h3v3h3v3h-6zm6-2v2m-8-3v3m-3-3h-2"/></symbol>
+      <symbol id="icon-peer" viewBox="0 0 24 24"><path d="M8 12h8m-4-4v8"/><circle cx="12" cy="12" r="4"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2"/></symbol>
+      <symbol id="icon-code" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 10h.01m5 0h.01m5 0h.01M7 14h.01m5 0h.01m5 0h.01"/></symbol>
+      <symbol id="icon-offline" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3m4-4h10"/></symbol>
+      <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    </svg>
+    <main class="shell">
+      <header class="masthead">
+        <div class="brand">
+          <span class="brand-icon"><svg aria-hidden="true"><use href="#icon-wallet"/></svg></span>
+          <span>VaultysID</span>
+        </div>
+        <span class="badge">Developer demo</span>
+      </header>
+
+      <div class="intro">
+        <p class="eyebrow">Wallet authentication</p>
+        <h1>Sign in with VaultysID</h1>
+        <p>Choose how to connect, then approve the request in your wallet.</p>
+      </div>
+
+      <div class="workspace">
+        <section class="panel methods" aria-labelledby="methods-heading">
+          <h2 id="methods-heading">Connection method</h2>
+          <div class="method-list">
+            <button class="method" data-mode="https" aria-labelledby="https-label" aria-describedby="https-description">
+              <span class="method-icon"><svg aria-hidden="true"><use href="#icon-qr"/></svg></span>
+              <span class="method-copy"><strong id="https-label">QR or mobile link</strong><span id="https-description">Connect through the app server</span></span>
+              <svg class="arrow" aria-hidden="true"><use href="#icon-arrow"/></svg>
+            </button>
+            <button class="method" data-mode="peerjs" aria-labelledby="peer-label" aria-describedby="peer-description">
+              <span class="method-icon"><svg aria-hidden="true"><use href="#icon-peer"/></svg></span>
+              <span class="method-copy"><strong id="peer-label">PeerJS QR</strong><span id="peer-description">Connect over WebRTC</span></span>
+              <svg class="arrow" aria-hidden="true"><use href="#icon-arrow"/></svg>
+            </button>
+            <button class="method" data-mode="airgap" aria-labelledby="offline-label" aria-describedby="offline-description">
+              <span class="method-icon"><svg aria-hidden="true"><use href="#icon-offline"/></svg></span>
+              <span class="method-copy"><strong id="offline-label">Offline animated QR</strong><span id="offline-description">Use both devices’ screens and cameras</span></span>
+              <svg class="arrow" aria-hidden="true"><use href="#icon-arrow"/></svg>
+            </button>
+          </div>
+          <div class="returning">
+            <h3>Returning wallet</h3>
+            <p id="code-description">Codes are available after you connect a wallet in this browser.</p>
+            <div class="code-options">
+              <button class="compact" data-mode="code" aria-describedby="code-description" disabled><svg aria-hidden="true"><use href="#icon-code"/></svg>8-digit code</button>
+              <button class="compact" data-mode="peer-code" aria-describedby="code-description" disabled><svg aria-hidden="true"><use href="#icon-peer"/></svg>8-digit PeerJS code</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel preview" aria-labelledby="preview-heading">
+          <div class="preview-heading">
+            <h2 id="preview-heading">Wallet approval</h2>
+            <span class="step" aria-hidden="true"><span></span> Secure exchange</span>
+          </div>
+          <div class="preview-content">
+            <div class="preview-empty">
+              <span class="empty-icon"><svg aria-hidden="true"><use href="#icon-wallet"/></svg></span>
+              <h3>Ready to connect</h3>
+              <p>Your QR code or sign-in code will appear here.</p>
+            </div>
+            <p id="identity" role="status" hidden></p>
+            <div class="media">
+              <canvas id="qr" hidden aria-label="Wallet sign-in QR code"></canvas>
+              <video id="camera" hidden muted playsinline aria-label="Camera preview"></video>
+            </div>
+            <p id="code" hidden></p>
+            <p id="status" role="status"></p>
+            <div class="actions">
+              <a id="wallet-link" class="primary" hidden>Open VaultysID</a>
+              <button id="cancel" class="secondary" hidden>Cancel</button>
+              <button id="logout" class="secondary" hidden>Sign out</button>
+            </div>
+          </div>
+        </section>
+      </div>
     </main>
     <script type="module" src="/main.ts"></script>
   </body>

@@ -44,6 +44,7 @@ async function handshake(send, wallet = walletChallenge()) {
 test("HTTPS link binds the verified result to the browser and consumes it once", async () => {
   const verifier = server();
   const metadata = await verifier.wellKnown();
+  assert.deepEqual(Object.keys(metadata).sort(), ["serverId", "signature", "timestamp"]);
   const published = VaultysId.fromId(metadata.serverId, undefined, "base64");
   assert.equal(published.did, machine.did);
   assert.ok(published.verifyChallenge("app.example.com", Buffer.from(metadata.signature, "base64"), true));
@@ -84,7 +85,7 @@ test("rejects the wrong service, a replay from another attempt, and cancelled at
   assert.equal(await attempt.send(walletChallenge()), null);
 });
 
-test("returning-user codes match WalletID's proof and are bound to an enrolled key", async () => {
+test("returning-user codes directly derive the channel and are bound to an enrolled wallet", async () => {
   const verifier = server({ peerHost: "peer.example.com" });
   const publicId = person.id.toString("base64");
   const other = (await VaultysId.generatePerson()).toVersion(1);
@@ -93,18 +94,17 @@ test("returning-user codes match WalletID's proof and are bound to an enrolled k
 
   const http = await verifier.start({ mode: "code", browserSession: browser, enrolledWalletId: publicId });
   assert.match(http.code, /^0\d{7}$/);
-  const httpProof = proof(`vaultys-code|v1|${http.code}|${origin}`);
-  assert.equal(verifier.resolveCode(other.did, httpProof), null);
-  const result = verifier.resolveCode(person.did, httpProof);
-  const send = wire(verifier, new URL(result.url).searchParams.get("key"));
-  assert.equal(await send(walletChallenge(other)), null);
+  const httpKey = proof(`vaultys-code-http|v1|${http.code}|${origin}`);
+  const otherSecret = await other.performDiffieHellman(VaultysId.fromId(machine.id));
+  const otherKey = createHmac("sha256", otherSecret).update(`vaultys-code-http|v1|${http.code}|${origin}`).digest("hex");
+  assert.equal(await wire(verifier, otherKey)(walletChallenge(other)), null);
+  assert.equal(await wire(verifier, httpKey)(walletChallenge(other)), null);
   assert.equal(verifier.consume(http.id, browser), null);
 
   const retry = await verifier.start({ mode: "code", browserSession: browser, enrolledWalletId: publicId });
-  const retryProof = proof(`vaultys-code|v1|${retry.code}|${origin}`);
-  assert.equal(verifier.resolveCode(person.did, httpProof), null);
-  await handshake(wire(verifier, new URL(verifier.resolveCode(person.did, retryProof).url).searchParams.get("key")));
-  assert.equal(verifier.resolveCode(person.did, retryProof), null);
+  const retryKey = proof(`vaultys-code-http|v1|${retry.code}|${origin}`);
+  assert.equal(retry.url, undefined);
+  await handshake(wire(verifier, retryKey));
   assert.equal(verifier.consume(retry.id, browser).did, person.did);
 
   const peer = await verifier.start({ mode: "peer-code", browserSession: browser, enrolledWalletId: publicId });

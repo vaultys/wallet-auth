@@ -16,6 +16,8 @@ export interface StartOptions {
   /** A secret, server-controlled browser session ID. Keep it out of invitations. */
   browserSession: string;
   mode?: StartMode;
+  /** Require this enrolled wallet for actions such as account reauthentication. */
+  expectedDid?: string;
   /** Public identity from your enrolled-account store, required for code modes. */
   enrolledWalletId?: string;
 }
@@ -34,7 +36,6 @@ interface Attempt {
   key: string;
   registration: string;
   exchange: WalletExchange;
-  proofIndex?: string;
   state: Status;
   busy: boolean;
   wallet?: VerifiedWallet;
@@ -62,7 +63,6 @@ export class WalletAuthServer {
   private readonly maxAttempts: number;
   private readonly attempts = new Map<string, Attempt>();
   private readonly registrations = new Map<string, Attempt>();
-  private readonly proofs = new Map<string, Attempt>();
 
   constructor(private readonly options: WalletAuthServerOptions) {
     const url = new URL(options.origin);
@@ -90,7 +90,6 @@ export class WalletAuthServer {
       serverId: this.identity.id.toString("base64"),
       signature: (await this.identity.signChallenge(new URL(this.origin).host)).toString("base64"),
       timestamp: Date.now(),
-      userCode: true,
     };
   }
 
@@ -102,20 +101,19 @@ export class WalletAuthServer {
   private remove(id: string, attempt: Attempt) {
     this.attempts.delete(id);
     this.registrations.delete(attempt.registration);
-    if (attempt.proofIndex) this.proofs.delete(attempt.proofIndex);
     attempt.state = "refused";
   }
 
-  async start({ browserSession, mode = "https", enrolledWalletId }: StartOptions): Promise<SignInAttempt> {
+  async start({ browserSession, mode = "https", enrolledWalletId, expectedDid }: StartOptions): Promise<SignInAttempt> {
     if (!browserSession) throw new Error("A browser session is required");
     if (!["https", "peerjs", "code", "peer-code"].includes(mode)) throw new Error("Unknown sign-in mode");
     const byCode = mode === "code" || mode === "peer-code";
     const peer = mode === "peerjs" || mode === "peer-code";
     let secret: Uint8Array | null = null;
-    let expectedDid: string | undefined;
     if (byCode) {
       if (!enrolledWalletId) throw new Error("An enrolled wallet is required for code sign-in");
       const wallet = VaultysId.fromId(enrolledWalletId, undefined, "base64").toVersion(1);
+      if (expectedDid && expectedDid !== wallet.did) throw new Error("The enrolled wallet does not match");
       expectedDid = wallet.did;
       secret = await this.identity.performDiffieHellman(wallet);
       if (!secret) throw new Error("This wallet cannot use short codes");
@@ -129,27 +127,23 @@ export class WalletAuthServer {
 
     let key = randomBytes(32).toString("hex");
     let code: string | undefined;
-    let proofIndex: string | undefined;
     let registration: string;
     do {
       if (secret) {
         code = (peer ? "1" : "0") + randomInt(10_000_000).toString().padStart(7, "0");
-        const scope = peer ? `vaultys-code-peer|v1|${code}|${this.identity.did}` : `vaultys-code|v1|${code}|${this.origin}`;
-        const proof = createHmac("sha256", secret).update(scope).digest("hex");
-        if (peer) key = proof;
-        else proofIndex = hash(`${expectedDid}|${proof}`);
+        const scope = peer ? `vaultys-code-peer|v1|${code}|${this.identity.did}` : `vaultys-code-http|v1|${code}|${this.origin}`;
+        key = createHmac("sha256", secret).update(scope).digest("hex");
       }
       registration = hash(`vaultys-${key}-server`);
-    } while (this.registrations.has(registration) || (proofIndex && this.proofs.has(proofIndex)));
+    } while (this.registrations.has(registration));
     const id = randomBytes(24).toString("base64url");
     const expiresAt = now + (byCode ? Math.min(60_000, this.ttlMs) : this.ttlMs);
     const attempt: Attempt = {
-      browser, expiresAt, key, registration, proofIndex, state: "waiting", busy: false,
+      browser, expiresAt, key, registration, state: "waiting", busy: false,
       exchange: new WalletExchange(this.identity, Math.min(this.ttlMs, 60_000), expectedDid),
     };
     this.attempts.set(id, attempt);
     this.registrations.set(registration, attempt);
-    if (proofIndex) this.proofs.set(proofIndex, attempt);
 
     const result: SignInAttempt = { id, expiresAt, code };
     if (peer) {
@@ -163,14 +157,6 @@ export class WalletAuthServer {
       result.url = walletInvitation(this.link(key), this.walletUrl);
     }
     return result;
-  }
-
-  /** Return the WalletID code resolution response. Apply request rate limits at your HTTP boundary. */
-  resolveCode(did: string, proof: string) {
-    if (!/^did:vaultys:[0-9a-f]{40}$/.test(did) || !/^[0-9a-f]{64}$/.test(proof)) return null;
-    const attempt = this.proofs.get(hash(`${did}|${proof}`));
-    if (!attempt || attempt.expiresAt <= Date.now() || attempt.state !== "waiting") return null;
-    return { url: this.link(attempt.key), context: { organization: this.options.name ?? new URL(this.origin).host, hostname: new URL(this.origin).hostname } };
   }
 
   /** Accept one sealed, base64 frame using WalletID's BrowserChannel wire format. */

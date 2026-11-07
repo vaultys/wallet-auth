@@ -6,7 +6,7 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "dev": "pnpm --filter @vaultys/authjs build && pnpm --filter wallet-auth-nextjs dev",
+    "dev": "pnpm --filter wallet-auth-nextjs^... build && pnpm --filter wallet-auth-nextjs dev",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "dev:direct": "pnpm --filter wallet-auth-direct... build && pnpm --filter wallet-auth-direct start"

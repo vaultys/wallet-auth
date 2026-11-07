@@ -73,6 +73,8 @@ async function online(mode: StartMode, controller: AbortController) {
     }
     if (attempt.url) {
       await QRCode.toCanvas(qr, attempt.url, { width: 340, margin: 2, errorCorrectionLevel: "M" });
+      qr.style.removeProperty("width");
+      qr.style.removeProperty("height");
       qr.hidden = link.hidden = false;
       link.href = attempt.url;
     }
