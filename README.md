@@ -51,19 +51,24 @@ pnpm build
 
 ## Standalone SDK roadmap
 
-The next example will run on the integrating app's own backend and use WalletID's existing challenge exchange. It will support three ways to start sign-in.
+The next example will run on the integrating app's own backend and use WalletID's existing challenge exchange. The same verifier will support several ways to start sign-in.
 
 | Mode | User flow |
 | --- | --- |
-| Online QR or mobile link | Scan the app's QR code or open WalletID from the same device. Choose a wallet profile and approve. This is the initial enrollment path. |
+| HTTPS QR or mobile link | Scan the app's QR code or open WalletID from the same device. Choose a wallet profile and approve. This is the initial enrollment path. |
+| PeerJS QR or mobile link | WalletID and the app exchange challenge messages over a WebRTC data channel. The app can configure its PeerServer for link-based sign-in. |
 | 8-digit code for returning users | The app displays a code. In WalletID, select the app already linked to the wallet profile, enter the code, and approve. |
 | Offline animated QR | The app and WalletID exchange signed challenge messages through their screens and cameras. The relying device verifies the wallet and applies its local access policy. |
+
+See the [channel integration guide](docs/channels.md) for PeerJS setup, custom adapter requirements, and WalletID compatibility.
 
 ### 8-digit code
 
 Implement the existing WalletID server route on the integrating app's domain. Advertise `userCode: true` in `/.well-known/vaultys.json` and serve `POST /api/auth/code` with WalletID's existing request and response format. Server codes start with `0`. Preserve the leading zero and accept spaces or hyphens as display separators.
 
 Bind the attempt to the originating browser and the enrolled wallet. Use WalletID's existing proof derived from the wallet and app keys, the code, and the app origin. Expire attempts, rate-limit lookups, and allow the verified result to be consumed once. A matching code proof starts the signed exchange and the wallet still asks for approval. Test with an enrolled wallet, including leading zero, expired code, wrong wallet, and replay cases.
+
+Also support WalletID's existing PeerJS code mode. These codes start with `1`. The app and enrolled wallet derive the same channel key using their shared secret, the code, and the app DID. The released wallet uses its built-in PeerJS host for code mode. A configurable host is supported for QR and link mode, and changing the host for code mode would require a WalletID change.
 
 ### Offline animated QR
 
