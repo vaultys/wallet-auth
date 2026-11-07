@@ -1,0 +1,20 @@
+{
+  "name": "wallet-auth-direct",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@vaultys/id": "3.0.0-beta9.3",
+    "@vaultys/wallet-auth": "workspace:*",
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/qrcode": "^1.5.6",
+    "typescript": "5.9.3",
+    "vite": "8.3.6"
+  }
+}

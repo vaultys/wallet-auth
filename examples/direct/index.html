@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Sign in with VaultysID</title>
+    <style>
+      body { max-width: 42rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui; }
+      button { margin: .25rem; padding: .5rem; }
+      canvas, video { display: block; max-width: 100%; }
+      video { width: 12rem; }
+      [hidden] { display: none !important; }
+      #code { font: 2rem monospace; letter-spacing: .12em; }
+      #identity { overflow-wrap: anywhere; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Sign in with VaultysID</h1>
+      <p id="identity" hidden></p>
+      <button id="logout" hidden>Sign out</button>
+      <section aria-label="Sign-in methods">
+        <button data-mode="https">QR or mobile link</button>
+        <button data-mode="peerjs">PeerJS QR</button>
+        <button data-mode="code" disabled>8-digit code</button>
+        <button data-mode="peer-code" disabled>8-digit PeerJS code</button>
+        <button data-mode="airgap">Offline animated QR</button>
+      </section>
+      <p>Code sign-in uses the wallet previously enrolled in this browser.</p>
+      <p id="status" role="status"></p>
+      <a id="wallet-link" hidden>Open VaultysID</a>
+      <p id="code" hidden></p>
+      <canvas id="qr" hidden aria-label="Wallet sign-in QR code"></canvas>
+      <video id="camera" hidden muted playsinline aria-label="Camera preview"></video>
+      <button id="cancel" hidden>Cancel</button>
+    </main>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>
