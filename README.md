@@ -84,11 +84,10 @@ Initialize `WalletAuthServer` from `@vaultys/wallet-auth/server` with a VaultysI
 | Create an attempt from the browser's server-controlled session | `start({ browserSession, mode, enrolledWalletId })` |
 | Serve signed site metadata at `GET /.well-known/vaultys.json` | `wellKnown()` |
 | Handle the wallet frame at `POST /api/auth/connect/:registration` | `walletFrame(registration, base64Body)` |
-| Resolve a code proof at `POST /api/auth/code` | `resolveCode(did, key)` |
 | Read the status from the initiating browser | `status(id, browserSession)` |
 | Consume the result once after approval | `consume(id, browserSession)` |
 | Cancel an attempt | `cancel(id, browserSession)` |
 
-Pass the enrolled wallet's stored public identity for either code mode. Codes are eight-character strings with a leading `0` for HTTPS or `1` for PeerJS. Codes expire in at most one minute and the wallet still asks for approval. PeerJS code mode uses WalletID's built-in signaling host. Rate-limit the code endpoint and keep browser session IDs out of wallet invitations.
+Pass the enrolled wallet's stored public identity for either code mode. WalletID selects the route from the first digit. Codes are eight-character strings with a leading `0` for HTTPS or `1` for PeerJS. Codes expire in at most one minute and the wallet still asks for approval. PeerJS code mode uses WalletID's built-in signaling host. Use a WalletID build that derives the HTTPS channel key locally. The app and wallet use the full code, including its prefix, along with their shared secret and the app origin for HTTPS or app DID for PeerJS. HTTPS goes directly to the same exchange endpoint as QR sign-in. Keep browser session IDs out of wallet invitations. VaultysHub computer codes that use the older lookup endpoint require a separate issuer migration.
 
 The [channel guide](docs/channels.md) covers PeerJS setup, custom adapters, and wallet compatibility. Account linking, recovery, and validation on physical iOS and Android wallets are follow-up milestones.
