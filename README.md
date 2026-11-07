@@ -49,4 +49,24 @@ pnpm test
 pnpm build
 ```
 
-Next milestones are validating the flow with the released iOS and Android wallets, adding account linking and recovery, and extracting the direct browser and server SDK.
+## Standalone SDK roadmap
+
+The next example will run on the integrating app's own backend and use WalletID's existing challenge exchange. It will support three ways to start sign-in.
+
+| Mode | User flow |
+| --- | --- |
+| Online QR or mobile link | Scan the app's QR code or open WalletID from the same device. Choose a wallet profile and approve. This is the initial enrollment path. |
+| 8-digit code for returning users | The app displays a code. In WalletID, select the app already linked to the wallet profile, enter the code, and approve. |
+| Offline animated QR | The app and WalletID exchange signed challenge messages through their screens and cameras. The relying device verifies the wallet and applies its local access policy. |
+
+### 8-digit code
+
+Implement the existing WalletID server route on the integrating app's domain. Advertise `userCode: true` in `/.well-known/vaultys.json` and serve `POST /api/auth/code` with WalletID's existing request and response format. Server codes start with `0`. Preserve the leading zero and accept spaces or hyphens as display separators.
+
+Bind the attempt to the originating browser and the enrolled wallet. Use WalletID's existing proof derived from the wallet and app keys, the code, and the app origin. Expire attempts, rate-limit lookups, and allow the verified result to be consumed once. A matching code proof starts the signed exchange and the wallet still asks for approval. Test with an enrolled wallet, including leading zero, expired code, wrong wallet, and replay cases.
+
+### Offline animated QR
+
+Reuse WalletID's existing air-gap transport for two-way animated QR. Both devices need a screen and a camera. The relying device needs the app loaded, its own identity, and enough local account and trust data to decide who gets access. Verification and local unlock must work with networking disabled on both devices. A remote web session requires the app's server to be reachable.
+
+Test the two-way exchange with networking disabled, including an interrupted scan, cancellation, and refusal of an unexpected wallet. Account linking and recovery remain separate milestones.
