@@ -7,6 +7,7 @@ Add wallet sign-in to your app. VaultysID verifies the wallet, and your app deci
 | If you use | Start here |
 | --- | --- |
 | Node.js or TypeScript | [Standalone SDK and demo](docs/standalone.md) |
+| Express or Passport | [Passport strategy and Express starter](docs/passport.md) |
 | Next.js or Auth.js | [Auth.js starter](docs/authjs.md#run-the-direct-authjs-starter) |
 | Better Auth | [Better Auth plugin](docs/better-auth.md) |
 | PHP, Laravel, or Symfony | [Composer client, PHP demo, and framework recipes](docs/php.md) |

@@ -10,6 +10,7 @@
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "dev:direct": "pnpm --filter wallet-auth-direct... build && pnpm --filter wallet-auth-direct start",
-    "dev:verifier": "pnpm --filter @vaultys/wallet-auth build && node packages/wallet-auth/dist/verifier-cli.js"
+    "dev:verifier": "pnpm --filter @vaultys/wallet-auth build && node packages/wallet-auth/dist/verifier-cli.js",
+    "dev:express": "pnpm --filter wallet-auth-direct... --filter wallet-auth-express^... build && pnpm --filter wallet-auth-express start"
   }
 }
