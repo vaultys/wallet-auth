@@ -1,0 +1,24 @@
+{
+  "name": "@vaultys/authjs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc",
+    "test": "pnpm build && node --test"
+  },
+  "peerDependencies": {
+    "@auth/core": "^0.41.3"
+  },
+  "devDependencies": {
+    "@auth/core": "0.41.3",
+    "typescript": "5.9.3"
+  }
+}

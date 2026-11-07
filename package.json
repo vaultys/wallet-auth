@@ -1,0 +1,11 @@
+{
+  "name": "vaultys-wallet-auth",
+  "private": true,
+  "packageManager": "pnpm@12.15.0",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "dev": "pnpm --filter @vaultys/authjs build && pnpm --filter wallet-auth-nextjs dev",
+    "build": "pnpm -r build",
+    "test": "pnpm --filter @vaultys/authjs test"
+  }
+}
