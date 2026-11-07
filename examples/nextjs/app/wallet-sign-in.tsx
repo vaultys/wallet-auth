@@ -8,7 +8,11 @@ import type { SignInAttempt } from "@vaultys/wallet-auth/server";
 
 const endpoint = "/api/wallet/attempt";
 
-export function WalletSignIn() {
+type WalletOperation =
+  | { purpose: "confirm"; onVerified(id: string): void }
+  | { purpose: "link" | "revoke"; target: string };
+
+export function WalletSignIn({ operation }: { operation?: WalletOperation }) {
   const current = useRef<AbortController | null>(null);
   const [active, setActive] = useState(false);
   const [message, setMessage] = useState("");
@@ -25,12 +29,21 @@ export function WalletSignIn() {
     setMessage("Starting wallet sign-in…");
     let statusUrl: string | undefined;
     let timeout: ReturnType<typeof setTimeout> | undefined;
+    let completed = false;
+    const query = new URLSearchParams();
+    if (operation) {
+      query.set("purpose", operation.purpose);
+      if ("target" in operation) query.set("target", operation.target);
+    }
 
     try {
-      const response = await fetch(`${endpoint}?mode=${mode}`, { method: "POST" });
+      query.set("mode", mode);
+      const response = await fetch(`${endpoint}?${query}`, { method: "POST" });
       if (!response.ok) throw new Error("Could not start wallet sign-in");
       const attempt = await response.json() as SignInAttempt;
-      statusUrl = `${endpoint}?id=${encodeURIComponent(attempt.id)}`;
+      query.delete("mode");
+      query.set("id", attempt.id);
+      statusUrl = `${endpoint}?${query}`;
       timeout = setTimeout(() => controller.abort(new Error("Sign-in expired. Start a new attempt.")), Math.max(0, attempt.expiresAt - Date.now()));
       signal.throwIfAborted();
 
@@ -56,10 +69,26 @@ export function WalletSignIn() {
         await new Promise((resolve) => setTimeout(resolve, 600));
       }
       signal.throwIfAborted();
+      if (operation?.purpose === "confirm") {
+        completed = true;
+        operation.onVerified(attempt.id);
+        return;
+      }
+      if (operation) {
+        const update = await fetch(statusUrl, { method: "PATCH", signal });
+        if (!update.ok) {
+          const detail = await update.json().catch(() => null);
+          throw new Error(detail?.error ?? "Could not update your wallets. Start the operation again.");
+        }
+        completed = true;
+        window.location.reload();
+        return;
+      }
       const session = await signIn("vaultysid-direct", {
         attemptId: attempt.id, redirect: false, redirectTo: "/account",
       });
       if (!session?.ok || session.error || !session.url) throw new Error("Could not create your sign-in session");
+      completed = true;
       window.location.assign(session.url);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Sign-in failed");
@@ -67,7 +96,7 @@ export function WalletSignIn() {
       clearTimeout(timeout);
       controller.abort();
       current.current = null;
-      if (statusUrl) void fetch(statusUrl, { method: "DELETE" }).catch(() => {});
+      if (statusUrl && !completed) void fetch(statusUrl, { method: "DELETE" }).catch(() => {});
       setActive(false);
       setInvitation(null);
     }

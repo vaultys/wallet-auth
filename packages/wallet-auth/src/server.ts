@@ -16,6 +16,8 @@ export interface StartOptions {
   /** A secret, server-controlled browser session ID. Keep it out of invitations. */
   browserSession: string;
   mode?: StartMode;
+  /** Require this enrolled wallet for actions such as account reauthentication. */
+  expectedDid?: string;
   /** Public identity from your enrolled-account store, required for code modes. */
   enrolledWalletId?: string;
 }
@@ -102,16 +104,16 @@ export class WalletAuthServer {
     attempt.state = "refused";
   }
 
-  async start({ browserSession, mode = "https", enrolledWalletId }: StartOptions): Promise<SignInAttempt> {
+  async start({ browserSession, mode = "https", enrolledWalletId, expectedDid }: StartOptions): Promise<SignInAttempt> {
     if (!browserSession) throw new Error("A browser session is required");
     if (!["https", "peerjs", "code", "peer-code"].includes(mode)) throw new Error("Unknown sign-in mode");
     const byCode = mode === "code" || mode === "peer-code";
     const peer = mode === "peerjs" || mode === "peer-code";
     let secret: Uint8Array | null = null;
-    let expectedDid: string | undefined;
     if (byCode) {
       if (!enrolledWalletId) throw new Error("An enrolled wallet is required for code sign-in");
       const wallet = VaultysId.fromId(enrolledWalletId, undefined, "base64").toVersion(1);
+      if (expectedDid && expectedDid !== wallet.did) throw new Error("The enrolled wallet does not match");
       expectedDid = wallet.did;
       secret = await this.identity.performDiffieHellman(wallet);
       if (!secret) throw new Error("This wallet cannot use short codes");

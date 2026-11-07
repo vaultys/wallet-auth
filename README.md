@@ -52,7 +52,16 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
 });
 ```
 
-The browser waits for a verified attempt, then calls `signIn("vaultysid-direct", { attemptId })`. The provider reads the browser binding from a server-controlled cookie, consumes the attempt once, and calls your user lookup. Return a stable application user ID or `null` to deny access. The example uses the wallet DID as its demo user ID. It stores attempts in one server process, so all requests for an attempt must reach that process.
+The browser waits for a verified attempt, then calls `signIn("vaultysid-direct", { attemptId })`. The provider reads the browser binding from a server-controlled cookie, consumes the attempt once, and calls your user lookup. Return a stable application user ID or `null` to deny access. The example looks up a stable account ID in SQLite using the wallet DID. It stores attempts in one server process, so all requests for an attempt must reach that process.
+
+### Link a recovery wallet
+
+1. Sign in and select **Add a recovery wallet** on the account page.
+2. Approve the first request with the wallet you used to sign in. Approve the second with the wallet you want to link.
+3. Sign out and sign in with the recovery wallet. Both wallets open the same account.
+4. To remove a lost wallet, sign in with a different linked wallet, select **Revoke wallet**, and approve with the wallet you're using. The revoked wallet loses access, including existing sessions issued to it.
+
+A wallet already attached to an account cannot be linked to another one. The demo keeps account and revocation records in `.vaultys-accounts.sqlite` under `examples/nextjs` by default. Set `VAULTYS_ACCOUNT_DB` to use a different persistent path. Accounts created in this starter are wallet-first. Integrating apps can use their existing account store and require their own reauthentication for existing password accounts.
 
 ## Run the Auth.js starter with VaultysHub
 
@@ -118,7 +127,7 @@ Initialize `WalletAuthServer` from `@vaultys/wallet-auth/server` with a VaultysI
 
 | App action | SDK method |
 | --- | --- |
-| Create an attempt from the browser's server-controlled session | `start({ browserSession, mode, enrolledWalletId })` |
+| Create an attempt from the browser's server-controlled session | `start({ browserSession, mode, enrolledWalletId, expectedDid })` |
 | Serve signed site metadata at `GET /.well-known/vaultys.json` | `wellKnown()` |
 | Handle the wallet frame at `POST /api/auth/connect/:registration` | `walletFrame(registration, base64Body)` |
 | Read the status from the initiating browser | `status(id, browserSession)` |
@@ -127,4 +136,4 @@ Initialize `WalletAuthServer` from `@vaultys/wallet-auth/server` with a VaultysI
 
 Pass the enrolled wallet's stored public identity for either code mode. WalletID selects the route from the first digit. Codes are eight-character strings with a leading `0` for HTTPS or `1` for PeerJS. Codes expire in at most one minute and the wallet still asks for approval. PeerJS code mode uses WalletID's built-in signaling host. Use a WalletID build that derives the HTTPS channel key locally. The app and wallet use the full code, including its prefix, along with their shared secret and the app origin for HTTPS or app DID for PeerJS. HTTPS goes directly to the same exchange endpoint as QR sign-in. Keep browser session IDs out of wallet invitations. VaultysHub computer codes that use the older lookup endpoint require a separate issuer migration.
 
-The [channel guide](docs/channels.md) covers PeerJS setup, custom adapters, and wallet compatibility. Account linking, recovery, and validation on physical iOS and Android wallets are follow-up milestones.
+The [channel guide](docs/channels.md) covers PeerJS setup, custom adapters, and wallet compatibility. Validation on physical iOS and Android wallets is a follow-up milestone.
