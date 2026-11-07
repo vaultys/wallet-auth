@@ -13,3 +13,7 @@ next-env.d.ts
 
 /vendor/
 /composer.lock
+
+.venv/
+__pycache__/
+*.egg-info/

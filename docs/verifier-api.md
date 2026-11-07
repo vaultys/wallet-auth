@@ -17,6 +17,8 @@ The current verifier listens on localhost and stores attempts in a single proces
 
 ## Private endpoints
 
+Use the [OpenAPI 3.1 contract](verifier.openapi.yaml) for client generation and schema validation.
+
 Send `Authorization: Bearer <VAULTYS_VERIFIER_TOKEN>` with each request and `Content-Type: application/json` for POST bodies. Keep the bearer token and the verifier address on the backend.
 
 | Method and path | JSON request | Successful response |

@@ -8,6 +8,8 @@
 | Next.js and Auth.js | `@vaultys/authjs` direct provider and optional VaultysHub provider | Runnable [Next.js example](../README.md#run-the-direct-authjs-starter) |
 | Better Auth | `@vaultys/better-auth` direct plugin | [Setup guide and integration test](better-auth.md) |
 | PHP | `vaultys/wallet-auth` Composer client with the private verifier | [Runnable PHP example](php.md#try-the-plain-php-example) |
+| Python and FastAPI | `vaultys-wallet-auth` Python client with the private verifier | [Runnable FastAPI example](python.md#run-the-fastapi-example) |
+| Django and Flask | Same Python client with framework session APIs | [Configuration recipes](python.md#integrate-into-an-existing-app) |
 | Other server languages | [Private verifier HTTP API](verifier-api.md) | Transport used by the tested PHP example |
 | Laravel and Symfony | PHP Composer client with framework session APIs | [Configuration recipes](php.md#install-in-an-existing-php-app) |
 
@@ -20,13 +22,13 @@ Priorities use the 2026 Stack Overflow language and web technology surveys. Usag
 | Wave | Ecosystems | What to ship |
 | --- | --- | --- |
 | 1. JavaScript and PHP | JavaScript 62.0%, TypeScript 43.8%, PHP 17.7% | Publish the npm and Composer packages. Add an Express/Passport starter, a reusable React sign-in example, and a runnable Laravel starter. Symfony shares the Composer client. |
-| 2. Python, JVM, and .NET | Python 58.0%, Java 27.6%, C# 27.1%, Kotlin 10.8% | Ship one PyPI client for FastAPI, Django, and Flask. Build a self-hosted OIDC bridge and validate it against ASP.NET Core, Spring Security for Java and Kotlin, and Keycloak. |
+| 2. Python, JVM, and .NET | Python 58.0%, Java 27.6%, C# 27.1%, Kotlin 10.8% | Publish the existing Python client to PyPI and validate the Django and Flask recipes in runnable apps. Build a self-hosted OIDC bridge and validate it against ASP.NET Core, Spring Security for Java and Kotlin, and Keycloak. |
 | 3. Go, Rust, and Ruby | Rust 18.0%, Go 16.5%, Ruby 5.8% | Add a Go module for the standard HTTP server and a Gin recipe, a Rust crate with an Axum starter, and a Ruby gem with a Rails recipe. Keep the clients thin and use the same verifier API. |
 | 4. CMS, front ends, and native apps | WordPress 13.3%, Vue 17.2%, Angular 16.0%, Swift 5.9%, Dart 4.9% | Ship a WordPress plugin with admin recovery. Reuse the browser UI for Vue and Angular. For Swift/iOS, Kotlin/Android, and Flutter, validate system-browser sign-in and app callbacks against the OIDC bridge. |
 
 ### Cover the rest through shared interfaces
 
-- Any server language that can send HTTP and JSON can use the [verifier API](verifier-api.md) today. Publish a machine-readable OpenAPI contract and shared test cases before growing the wrapper list.
+- Any server language that can send HTTP and JSON can use the [verifier API](verifier-api.md) today. Use the [OpenAPI contract](verifier.openapi.yaml) to generate clients. Add shared conformance tests before growing the wrapper list.
 - Languages with existing OpenID Connect libraries can use the planned bridge without a Vaultys-specific package. Add configuration examples for additional ecosystems such as Elixir/Phoenix and Scala when their standard client path is verified.
 - Keep signing and channel verification in one verifier. Native clients and browser components start the flow and receive the result through the app's backend.
 

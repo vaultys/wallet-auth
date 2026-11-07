@@ -1,0 +1,255 @@
+openapi: 3.1.0
+info:
+  title: VaultysID private verifier API
+  version: 0.1.0
+  description: Backend-only API for the standalone wallet verifier. Keep the bearer token and browser binding on the application server.
+servers:
+  - url: http://localhost:4180
+security:
+  - verifierToken: []
+paths:
+  /v1/metadata:
+    get:
+      operationId: getMetadata
+      summary: Get signed metadata for the application's public origin
+      responses:
+        '200':
+          description: Signed wallet site metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Metadata'
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/attempt:
+    post:
+      operationId: startAttempt
+      summary: Start a sign-in attempt for the initiating browser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartRequest'
+      responses:
+        '200':
+          description: A pending attempt and the selected transport details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attempt'
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/frame/{registration}:
+    parameters:
+      - name: registration
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+    post:
+      operationId: exchangeFrame
+      summary: Process one sealed wallet challenge frame
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [frame]
+              properties:
+                frame:
+                  type: string
+                  maxLength: 256000
+                  contentEncoding: base64
+      responses:
+        '200':
+          description: A sealed reply or the base64 refusal byte AA==
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reply]
+                properties:
+                  reply:
+                    type: string
+                    contentEncoding: base64
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/attempt/{attemptId}/status:
+    parameters:
+      - $ref: '#/components/parameters/AttemptId'
+    post:
+      operationId: getAttemptStatus
+      summary: Check whether an attempt has been verified
+      requestBody:
+        $ref: '#/components/requestBodies/BoundAttempt'
+      responses:
+        '200':
+          description: Status for the initiating browser
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    enum: [waiting, exchanging, verified, refused, expired]
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/attempt/{attemptId}/consume:
+    parameters:
+      - $ref: '#/components/parameters/AttemptId'
+    post:
+      operationId: consumeAttempt
+      summary: Consume the verified wallet exactly once
+      requestBody:
+        $ref: '#/components/requestBodies/BoundAttempt'
+      responses:
+        '200':
+          description: Verified wallet or null when there is no result for the browser
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [wallet]
+                properties:
+                  wallet:
+                    oneOf:
+                      - $ref: '#/components/schemas/VerifiedWallet'
+                      - type: 'null'
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/attempt/{attemptId}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/AttemptId'
+    post:
+      operationId: cancelAttempt
+      summary: Cancel an attempt for the initiating browser
+      requestBody:
+        $ref: '#/components/requestBodies/BoundAttempt'
+      responses:
+        '200':
+          description: Cancellation acknowledged
+          content:
+            application/json:
+              schema:
+                type: object
+                maxProperties: 0
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    verifierToken:
+      type: http
+      scheme: bearer
+  parameters:
+    AttemptId:
+      name: attemptId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/AttemptId'
+  requestBodies:
+    BoundAttempt:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/BrowserBinding'
+  responses:
+    Error:
+      description: Unauthorized or invalid verifier request
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error:
+                type: string
+  schemas:
+    AttemptId:
+      type: string
+      pattern: '^[A-Za-z0-9_-]{32}$'
+    BrowserBinding:
+      type: object
+      required: [browserSession]
+      properties:
+        browserSession:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{43,128}$'
+          description: Random server-side value tied to the browser session
+    Metadata:
+      type: object
+      required: [serverId, signature, timestamp]
+      properties:
+        serverId:
+          type: string
+          contentEncoding: base64
+        signature:
+          type: string
+          contentEncoding: base64
+        timestamp:
+          type: integer
+          format: int64
+          description: Unix time in milliseconds
+    StartRequest:
+      allOf:
+        - $ref: '#/components/schemas/BrowserBinding'
+        - type: object
+          properties:
+            mode:
+              type: string
+              enum: [https, peerjs, code, peer-code]
+              default: https
+            enrolledWalletId:
+              type: string
+              contentEncoding: base64
+              description: Enrolled wallet public identity, required for code modes
+    Attempt:
+      type: object
+      required: [id, expiresAt]
+      properties:
+        id:
+          $ref: '#/components/schemas/AttemptId'
+        expiresAt:
+          type: integer
+          format: int64
+          description: Unix time in milliseconds
+        url:
+          type: string
+          format: uri
+          description: Wallet invitation for HTTPS and PeerJS QR modes
+        qr:
+          type: string
+          description: PNG data URL for the invitation
+        code:
+          type: string
+          pattern: '^[01][0-9]{7}$'
+          description: Eight digits, including the leading transport digit
+        peer:
+          $ref: '#/components/schemas/PeerChannel'
+    PeerChannel:
+      type: object
+      required: [host, peerId, endpoint]
+      properties:
+        host:
+          type: string
+        peerId:
+          type: string
+        endpoint:
+          type: string
+          description: Relative app URL for forwarding wallet frames
+    VerifiedWallet:
+      type: object
+      required: [did, publicId]
+      properties:
+        did:
+          type: string
+          description: Canonical VaultysID DID
+        publicId:
+          type: string
+          contentEncoding: base64
