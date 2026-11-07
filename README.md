@@ -4,6 +4,10 @@ Use the VaultysID wallet for passwordless sign-in. The standalone SDK verifies t
 
 ## Run the standalone starter
 
+![Standalone VaultysID demo showing QR sign-in, sign-out, and an 8-digit code for a returning wallet](docs/images/direct-demo.gif)
+
+_Recorded with a test wallet._
+
 Use Node.js 22.13 or later and pnpm 12.15.
 
 ```sh
