@@ -42,3 +42,5 @@ export function VaultysID({
     checks: ["pkce", "state", "nonce"],
   };
 }
+
+export { VaultysIDDirect, type VaultysIDDirectOptions } from "./direct.js";
