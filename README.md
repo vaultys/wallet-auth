@@ -103,6 +103,10 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
 
 Use the verified issuer and subject together as the external account identifier. VaultysHub currently issues membership IDs with that subject setting. A membership ID may be shared across apps, so this starter does not provide pairwise subject identifiers. The starter uses a session cookie and has no local account database.
 
+## Better Auth
+
+Use the [Better Auth plugin guide](docs/better-auth.md) to sign in to existing Better Auth accounts using the standalone verifier.
+
 ## Development
 
 ```sh
