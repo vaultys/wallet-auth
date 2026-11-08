@@ -35,6 +35,18 @@ Priorities use the 2026 Stack Overflow language and web technology surveys. Usag
 
 WordPress has a separate deployment case. W3Techs measured it at 39.4% of websites on November 7, 2026. Prioritize a WordPress plugin after the PHP integration has an installable distribution and a tested recovery path. [W3Techs WordPress usage](https://w3techs.com/technologies/details/cm-wordpress)
 
+## Enterprise MFA and SSO
+
+Reuse the standalone verifier for wallet enrollment and challenge verification. Give each identity platform its own adapter for its sign-in protocol.
+
+| Priority | Platform | Planned integration |
+| --- | --- | --- |
+| 1 | Microsoft Entra ID | Pilot an External MFA provider in one test tenant. Bind enrolled wallets to the Entra tenant and user IDs (`tid`, `oid`). Validate the incoming ID token hint and sign a response tied to the requested subject and nonce after the enrolled wallet approves. Test with the Conditional Access **Require multifactor authentication** grant. Authentication-strength grants, including phishing-resistant MFA, are outside this External MFA path. [Microsoft provider reference](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-external-method-provider) |
+| 2 | Google Workspace | Pilot with a small SSO group. For organizations using Entra SSO, enforce the VaultysID step in Entra. Also validate a custom Google OIDC profile against the planned standalone authorization-code bridge. Map the user's Workspace primary email from the enrolled directory record. Google can apply its own post-SSO verification separately. [Google SSO setup](https://knowledge.workspace.google.com/admin/apps/setting-up-sso) · [Post-SSO verification](https://knowledge.workspace.google.com/admin/apps/optional-sso-settings-and-maintenance) |
+| 3 | On-premises Active Directory | Scope two separate pilots. Use a custom AD FS MFA adapter for federated web apps and a Windows Credential Provider for endpoint sign-in on domain-joined computers. [AD FS custom MFA](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/development/ad-fs-build-custom-auth-method) · [Windows Credential Providers](https://learn.microsoft.com/windows/win32/secauthn/credential-providers-in-windows) |
+
+For the Entra pilot, verify enrollment, approval, refusal, expiry, replay, tenant isolation, and lost-wallet recovery before expanding the rollout. Keep Entra's External MFA flow separate from the general-purpose OIDC authorization-code bridge.
+
 ## Shared release criteria
 
 - Give every supported stack a package install command, a runnable starter, a documented way to configure the verifier or issuer, and a clear account-mapping step.
